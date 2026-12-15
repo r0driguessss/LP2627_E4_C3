@@ -1,0 +1,14 @@
+# Maven
+/target/
+*.log
+# Eclipse
+.project
+.classpath
+.settings/
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+# Credenciais e configuracoes locais
+.env
+.env.*
