@@ -23,6 +23,8 @@
                         <Button text="Criar reserva" onAction="#onCriarReserva"/>
                         <Button fx:id="botaoEditar" text="Editar selecionada" disable="true"
                                 onAction="#onEditarReserva"/>
+                        <Button fx:id="botaoCancelarReserva" text="Cancelar selecionada" disable="true"
+                                onAction="#onCancelarReserva"/>
                         <Button fx:id="botaoAtualizar" text="Atualizar"
                                 onAction="#onAtualizar"/>
                         <Label fx:id="estado" text="A preparar a lista..."/>

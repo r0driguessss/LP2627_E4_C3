@@ -7,6 +7,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -33,6 +34,7 @@ public class ReservaController {
     @FXML private TableColumn<ReservaDTO, String> colunaFim;
     @FXML private TableColumn<ReservaDTO, String> colunaEstado;
     @FXML private Button botaoEditar;
+    @FXML private Button botaoCancelarReserva;
     @FXML private Button botaoTodas;
     @FXML private Button botaoAtrasos;
     @FXML private Button botaoAtualizar;
@@ -41,6 +43,7 @@ public class ReservaController {
 
     private ReservaApi api;
     private boolean aMostrarAtrasos = false;
+    private boolean ocupado = false;
 
     @FXML
     private void initialize() {
@@ -65,10 +68,10 @@ public class ReservaController {
 
         // Tal como no tutorial: só se pode editar uma linha selecionada.
         // A API apenas permite alterar reservas no estado ATIVA.
-        botaoEditar.setDisable(true);
+        // A API apenas permite editar/cancelar reservas ATIVAS.
+        atualizarAcoesSelecionada();
         tabela.getSelectionModel().selectedItemProperty().addListener(
-                (obs, anterior, selecionada) -> botaoEditar.setDisable(
-                        selecionada == null || !"ATIVA".equals(selecionada.estado())));
+                (obs, anterior, selecionada) -> atualizarAcoesSelecionada());
     }
 
     // O MainApp fornece o cliente da API após carregar o FXML.
@@ -90,6 +93,65 @@ public class ReservaController {
             return;
         }
         abrirFormulario(selecionada);
+    }
+
+    @FXML
+    private void onCancelarReserva() {
+        if (api == null) {
+            mostrarErro("Ligação à API não configurada.");
+            return;
+        }
+        ReservaDTO selecionada = tabela.getSelectionModel().getSelectedItem();
+        if (selecionada == null || !"ATIVA".equals(selecionada.estado())) {
+            mostrarErro("Seleciona uma reserva ATIVA para cancelar.");
+            return;
+        }
+
+        // Confirmação explícita antes de enviar o DELETE, como no tutorial.
+        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacao.setTitle("Cancelar reserva");
+        confirmacao.setHeaderText("Cancelar a reserva #" + selecionada.id() + "?");
+        confirmacao.setContentText("Esta operação altera o estado da reserva para CANCELADA.");
+        confirmacao.initOwner(tabela.getScene().getWindow());
+        if (confirmacao.showAndWait().filter(botao -> botao == ButtonType.OK).isEmpty()) {
+            return;
+        }
+
+        Long id = selecionada.id();
+        definirBotoesOcupados(true);
+        estado.setText("A cancelar reserva #" + id + "...");
+
+        Task<Void> tarefa = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                api.cancelar(id); // DELETE /api/reservas/{id}
+                return null;
+            }
+        };
+        tarefa.setOnSucceeded(evento -> {
+            // A API cancela logicamente: a reserva fica na lista com estado CANCELADA.
+            carregarReservas(false);
+            Alert sucesso = new Alert(Alert.AlertType.INFORMATION);
+            sucesso.setHeaderText("Reserva cancelada com sucesso");
+            sucesso.setContentText("Reserva #" + id + " cancelada.");
+            sucesso.showAndWait();
+        });
+        tarefa.setOnFailed(evento -> {
+            definirBotoesOcupados(false);
+            estado.setText("Não foi possível cancelar a reserva #" + id + ".");
+            mostrarErro("Erro ao cancelar: " + tarefa.getException().getMessage());
+        });
+
+        Thread thread = new Thread(tarefa, "cancelar-reserva");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void atualizarAcoesSelecionada() {
+        ReservaDTO selecionada = tabela.getSelectionModel().getSelectedItem();
+        boolean ativa = selecionada != null && "ATIVA".equals(selecionada.estado());
+        botaoEditar.setDisable(ocupado || !ativa);
+        botaoCancelarReserva.setDisable(ocupado || !ativa);
     }
 
     // Um só formulário FXML serve para POST (criar) e PUT (editar).
@@ -183,9 +245,11 @@ public class ReservaController {
     }
 
     private void definirBotoesOcupados(boolean ocupado) {
+        this.ocupado = ocupado;
         botaoTodas.setDisable(ocupado);
         botaoAtrasos.setDisable(ocupado);
         botaoAtualizar.setDisable(ocupado);
+        atualizarAcoesSelecionada();
     }
 
     private String formatarData(String data) {
