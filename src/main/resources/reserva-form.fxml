@@ -18,7 +18,7 @@
         <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
     </columnConstraints>
     <children>
-        <Label text="Criar reserva" GridPane.rowIndex="0" GridPane.columnIndex="0"
+        <Label fx:id="tituloFormulario" text="Criar reserva" GridPane.rowIndex="0" GridPane.columnIndex="0"
                style="-fx-font-size: 19px; -fx-font-weight: bold;"/>
         <Label text="ID do utilizador *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="idUtilizador" promptText="Ex.: 1"

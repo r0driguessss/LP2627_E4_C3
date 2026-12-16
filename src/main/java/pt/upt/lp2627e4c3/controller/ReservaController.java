@@ -32,6 +32,7 @@ public class ReservaController {
     @FXML private TableColumn<ReservaDTO, String> colunaInicio;
     @FXML private TableColumn<ReservaDTO, String> colunaFim;
     @FXML private TableColumn<ReservaDTO, String> colunaEstado;
+    @FXML private Button botaoEditar;
     @FXML private Button botaoTodas;
     @FXML private Button botaoAtrasos;
     @FXML private Button botaoAtualizar;
@@ -61,6 +62,13 @@ public class ReservaController {
                         ? "-" : dados.getValue().estado()));
 
         tabela.setPlaceholder(new Label("Não existem reservas para apresentar."));
+
+        // Tal como no tutorial: só se pode editar uma linha selecionada.
+        // A API apenas permite alterar reservas no estado ATIVA.
+        botaoEditar.setDisable(true);
+        tabela.getSelectionModel().selectedItemProperty().addListener(
+                (obs, anterior, selecionada) -> botaoEditar.setDisable(
+                        selecionada == null || !"ATIVA".equals(selecionada.estado())));
     }
 
     // O MainApp fornece o cliente da API após carregar o FXML.
@@ -71,6 +79,21 @@ public class ReservaController {
 
     @FXML
     private void onCriarReserva() {
+        abrirFormulario(null);
+    }
+
+    @FXML
+    private void onEditarReserva() {
+        ReservaDTO selecionada = tabela.getSelectionModel().getSelectedItem();
+        if (selecionada == null || !"ATIVA".equals(selecionada.estado())) {
+            mostrarErro("Seleciona uma reserva ATIVA para editar.");
+            return;
+        }
+        abrirFormulario(selecionada);
+    }
+
+    // Um só formulário FXML serve para POST (criar) e PUT (editar).
+    private void abrirFormulario(ReservaDTO reserva) {
         if (api == null) {
             estado.setText("Ligação à API não configurada.");
             return;
@@ -81,20 +104,28 @@ public class ReservaController {
             Parent formulario = loader.load();
 
             Stage janela = new Stage();
-            janela.setTitle("Criar reserva");
+            janela.setTitle(reserva == null ? "Criar reserva" : "Editar reserva #" + reserva.id());
             janela.initOwner(tabela.getScene().getWindow());
             janela.initModality(Modality.WINDOW_MODAL);
             janela.setScene(new Scene(formulario));
 
             ReservaFormController controlador = loader.getController();
-            controlador.configurar(api, () -> carregarReservas(false));
+            if (reserva == null) {
+                controlador.configurar(api, () -> carregarReservas(false));
+            } else {
+                controlador.configurarEdicao(api, reserva, () -> carregarReservas(false));
+            }
             janela.show();
         } catch (IOException erro) {
-            Alert alerta = new Alert(Alert.AlertType.ERROR);
-            alerta.setHeaderText("Não foi possível abrir o formulário");
-            alerta.setContentText(erro.getMessage());
-            alerta.showAndWait();
+            mostrarErro("Não foi possível abrir o formulário: " + erro.getMessage());
         }
+    }
+
+    private void mostrarErro(String mensagem) {
+        Alert alerta = new Alert(Alert.AlertType.ERROR);
+        alerta.setHeaderText("Gestão de reservas");
+        alerta.setContentText(mensagem);
+        alerta.showAndWait();
     }
 
     @FXML
