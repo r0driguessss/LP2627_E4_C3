@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 
 import pt.upt.lp2627e4c3.dto.EquipamentoDTO;
+import pt.upt.lp2627e4c3.dto.EquipamentoPedidoDTO;
 
 public class EquipamentoApi {
 
@@ -29,6 +30,15 @@ public class EquipamentoApi {
 
         return cliente.getJson().readValue(
                 cliente.get("/api/equipamentos/" + id),
+                EquipamentoDTO.class);
+    }
+
+    // Criar equipamento
+    public EquipamentoDTO criar(EquipamentoPedidoDTO pedido)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.post("/api/equipamentos", pedido),
                 EquipamentoDTO.class);
     }
 }

@@ -37,6 +37,14 @@
 
             </HBox>
 
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Button fx:id="botaoCriar"
+                        text="Criar equipamento"
+                        onAction="#onCriar"/>
+
+            </HBox>
+
         </VBox>
     </top>
 
@@ -45,6 +53,7 @@
         <TableView fx:id="tabela">
 
             <columns>
+
                 <TableColumn fx:id="colunaId"
                              text="ID" prefWidth="60"/>
 
@@ -62,6 +71,7 @@
 
                 <TableColumn fx:id="colunaEstado"
                              text="Estado" prefWidth="150"/>
+
             </columns>
 
         </TableView>
