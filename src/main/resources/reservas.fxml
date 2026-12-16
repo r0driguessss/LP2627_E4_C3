@@ -16,11 +16,16 @@
                        style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
                 <HBox alignment="CENTER_LEFT" spacing="12">
                     <children>
-                        <Button fx:id="botaoAtualizar" text="Atualizar reservas"
+                        <Button fx:id="botaoTodas" text="Todas as reservas"
+                                onAction="#onMostrarTodas"/>
+                        <Button fx:id="botaoAtrasos" text="Devoluções em atraso (US15)"
+                                onAction="#onMostrarAtrasos"/>
+                        <Button fx:id="botaoAtualizar" text="Atualizar"
                                 onAction="#onAtualizar"/>
                         <Label fx:id="estado" text="A preparar a lista..."/>
                     </children>
                 </HBox>
+                <Label fx:id="filtroAtual" text="A mostrar: todas as reservas"/>
             </children>
         </VBox>
     </top>

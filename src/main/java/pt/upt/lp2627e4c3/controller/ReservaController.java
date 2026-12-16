@@ -24,10 +24,14 @@ public class ReservaController {
     @FXML private TableColumn<ReservaDTO, String> colunaInicio;
     @FXML private TableColumn<ReservaDTO, String> colunaFim;
     @FXML private TableColumn<ReservaDTO, String> colunaEstado;
+    @FXML private Button botaoTodas;
+    @FXML private Button botaoAtrasos;
     @FXML private Button botaoAtualizar;
+    @FXML private Label filtroAtual;
     @FXML private Label estado;
 
     private ReservaApi api;
+    private boolean aMostrarAtrasos = false;
 
     @FXML
     private void initialize() {
@@ -54,45 +58,67 @@ public class ReservaController {
     // O MainApp fornece o cliente da API após carregar o FXML.
     public void definirApi(ReservaApi api) {
         this.api = api;
-        carregarReservas();
+        carregarReservas(false);
+    }
+
+    @FXML
+    private void onMostrarTodas() {
+        carregarReservas(false);
+    }
+
+    @FXML
+    private void onMostrarAtrasos() {
+        carregarReservas(true);
     }
 
     @FXML
     private void onAtualizar() {
-        carregarReservas();
+        carregarReservas(aMostrarAtrasos);
     }
 
-    private void carregarReservas() {
+    private void carregarReservas(boolean apenasAtrasos) {
         if (api == null) {
             estado.setText("Ligação à API não configurada.");
             return;
         }
 
-        botaoAtualizar.setDisable(true);
-        estado.setText("A carregar reservas...");
+        definirBotoesOcupados(true);
+        estado.setText(apenasAtrasos ? "A consultar devoluções em atraso..." : "A carregar reservas...");
 
         Task<List<ReservaDTO>> tarefa = new Task<>() {
             @Override
             protected List<ReservaDTO> call() throws Exception {
-                return api.listarTodas();
+                return apenasAtrasos ? api.listarAtrasos() : api.listarTodas();
             }
         };
 
         tarefa.setOnSucceeded(evento -> {
             List<ReservaDTO> reservas = tarefa.getValue();
+            aMostrarAtrasos = apenasAtrasos;
             tabela.setItems(FXCollections.observableArrayList(reservas));
-            estado.setText(reservas.size() + " reserva(s) encontrada(s)");
-            botaoAtualizar.setDisable(false);
+            filtroAtual.setText(apenasAtrasos ? "A mostrar: devoluções em atraso" : "A mostrar: todas as reservas");
+            tabela.setPlaceholder(new Label(apenasAtrasos
+                    ? "Não existem devoluções em atraso."
+                    : "Não existem reservas para apresentar."));
+            estado.setText(reservas.size() + (apenasAtrasos
+                    ? " devolução(ões) em atraso" : " reserva(s) encontrada(s)"));
+            definirBotoesOcupados(false);
         });
 
         tarefa.setOnFailed(evento -> {
             estado.setText("Erro ao carregar reservas: " + tarefa.getException());
-            botaoAtualizar.setDisable(false);
+            definirBotoesOcupados(false);
         });
 
         Thread thread = new Thread(tarefa, "listar-reservas");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    private void definirBotoesOcupados(boolean ocupado) {
+        botaoTodas.setDisable(ocupado);
+        botaoAtrasos.setDisable(ocupado);
+        botaoAtualizar.setDisable(ocupado);
     }
 
     private String formatarData(String data) {
