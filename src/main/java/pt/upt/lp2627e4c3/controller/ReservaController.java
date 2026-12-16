@@ -1,6 +1,14 @@
 package pt.upt.lp2627e4c3.controller;
 
 import java.util.List;
+import java.io.IOException;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -59,6 +67,34 @@ public class ReservaController {
     public void definirApi(ReservaApi api) {
         this.api = api;
         carregarReservas(false);
+    }
+
+    @FXML
+    private void onCriarReserva() {
+        if (api == null) {
+            estado.setText("Ligação à API não configurada.");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/reserva-form.fxml"));
+            Parent formulario = loader.load();
+
+            Stage janela = new Stage();
+            janela.setTitle("Criar reserva");
+            janela.initOwner(tabela.getScene().getWindow());
+            janela.initModality(Modality.WINDOW_MODAL);
+            janela.setScene(new Scene(formulario));
+
+            ReservaFormController controlador = loader.getController();
+            controlador.configurar(api, () -> carregarReservas(false));
+            janela.show();
+        } catch (IOException erro) {
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setHeaderText("Não foi possível abrir o formulário");
+            alerta.setContentText(erro.getMessage());
+            alerta.showAndWait();
+        }
     }
 
     @FXML
