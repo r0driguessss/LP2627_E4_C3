@@ -1,6 +1,8 @@
 package pt.upt.lp2627e4c3;
 
 import javafx.application.Application;
+import pt.upt.lp2627e4c3.api.EquipamentoApi;
+import pt.upt.lp2627e4c3.controller.EquipamentoController;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
@@ -54,11 +56,21 @@ public class MainApp extends Application {
         Parent vistaReservas = loader.load();
         ReservaController controlador = loader.getController();
         controlador.definirApi(new ReservaApi(api));
+        
+        FXMLLoader loaderEquipamentos = new FXMLLoader(
+                MainApp.class.getResource("/equipamentos.fxml"));
+
+        Parent vistaEquipamentos = loaderEquipamentos.load();
+
+        EquipamentoController controladorEquipamentos =
+                loaderEquipamentos.getController();
+
+        controladorEquipamentos.definirApi(new EquipamentoApi(api));
 
         TabPane separadores = new TabPane(
                 new Tab("Reservas — João", vistaReservas),
+                new Tab("Equipamentos — Gonçalo", vistaEquipamentos),
                 separador("Espaços — Pedro", "Aqui ficarão as operações de espaços e as US11/US18."),
-                separador("Equipamentos — Gonçalo", "Aqui ficarão equipamentos, levantamentos e devoluções."),
                 separador("Utilizadores/Avarias — Daria", "Aqui ficarão as operações de utilizadores e avarias.")
         );
         separadores.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
