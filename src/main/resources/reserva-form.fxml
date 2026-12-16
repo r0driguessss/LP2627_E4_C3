@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+
+<GridPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="pt.upt.lp2627e4c3.controller.ReservaFormController"
+          hgap="12" vgap="12" prefWidth="540">
+    <padding>
+        <Insets top="22" right="22" bottom="22" left="22"/>
+    </padding>
+    <columnConstraints>
+        <ColumnConstraints minWidth="170"/>
+        <ColumnConstraints hgrow="ALWAYS" minWidth="300"/>
+    </columnConstraints>
+    <children>
+        <Label fx:id="tituloFormulario" text="Criar reserva" GridPane.rowIndex="0" GridPane.columnIndex="0"
+               style="-fx-font-size: 19px; -fx-font-weight: bold;"/>
+        <Label text="ID do utilizador *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="idUtilizador" promptText="Ex.: 1"
+                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="ID do espaço (opcional)" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="idEspaco" promptText="Deixa vazio se for só equipamento"
+                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Equipamentos (IDs)" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="idsEquipamentos" promptText="Ex.: 1, 2 (separados por vírgula)"
+                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Início *" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="dataInicio" promptText="AAAA-MM-DD HH:mm"
+                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Fim *" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="dataFim" promptText="AAAA-MM-DD HH:mm"
+                   GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+        <Label text="Indica um espaço ou pelo menos um equipamento."
+               style="-fx-text-fill: #555555;" GridPane.rowIndex="6" GridPane.columnIndex="0"
+               GridPane.columnSpan="2"/>
+        <HBox spacing="10" alignment="CENTER_RIGHT"
+              GridPane.rowIndex="7" GridPane.columnIndex="0" GridPane.columnSpan="2">
+            <children>
+                <Button fx:id="botaoGuardar" text="Guardar reserva" onAction="#onGuardar"/>
+                <Button fx:id="botaoCancelar" text="Cancelar" onAction="#onCancelar"/>
+            </children>
+        </HBox>
+    </children>
+</GridPane>

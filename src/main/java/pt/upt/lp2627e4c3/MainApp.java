@@ -2,7 +2,9 @@ package pt.upt.lp2627e4c3;
 
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -13,13 +15,15 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import pt.upt.lp2627e4c3.api.ApiClient;
+import pt.upt.lp2627e4c3.api.ReservaApi;
+import pt.upt.lp2627e4c3.controller.ReservaController;
 
 public class MainApp extends Application {
 
     private final ApiClient api = new ApiClient("http://localhost:8080");
 
     @Override
-    public void start(Stage palco) {
+    public void start(Stage palco) throws Exception {
         Label titulo = new Label("Gestão de espaços e equipamentos — Grupo 4");
         titulo.setStyle("-fx-font-size: 19px; -fx-font-weight: bold;");
 
@@ -28,13 +32,12 @@ public class MainApp extends Application {
         testarApi.setOnAction(evento -> {
             testarApi.setDisable(true);
             estado.setText("A ligar à API...");
-            // Comunicação HTTP fora da thread JavaFX para não bloquear a janela.
             Thread tarefa = new Thread(() -> {
                 try {
                     api.get("/api/reservas");
                     Platform.runLater(() -> estado.setText("API ligada com sucesso (HTTP 200)"));
                 } catch (Exception erro) {
-                    Platform.runLater(() -> estado.setText("Erro na ligação: " + erro.getMessage()));
+                    Platform.runLater(() -> estado.setText("Erro na ligação: " + erro));
                 } finally {
                     Platform.runLater(() -> testarApi.setDisable(false));
                 }
@@ -46,8 +49,14 @@ public class MainApp extends Application {
         HBox topo = new HBox(18, titulo, testarApi, estado);
         topo.setPadding(new Insets(14));
 
+        // Carregar a interface de Reservas definida em FXML.
+        FXMLLoader loader = new FXMLLoader(MainApp.class.getResource("/reservas.fxml"));
+        Parent vistaReservas = loader.load();
+        ReservaController controlador = loader.getController();
+        controlador.definirApi(new ReservaApi(api));
+
         TabPane separadores = new TabPane(
-                separador("Reservas — João", "Aqui ficará a lista, criação, edição, cancelamento e atrasos de reservas."),
+                new Tab("Reservas — João", vistaReservas),
                 separador("Espaços — Pedro", "Aqui ficarão as operações de espaços e as US11/US18."),
                 separador("Equipamentos — Gonçalo", "Aqui ficarão equipamentos, levantamentos e devoluções."),
                 separador("Utilizadores/Avarias — Daria", "Aqui ficarão as operações de utilizadores e avarias.")
@@ -56,7 +65,7 @@ public class MainApp extends Application {
         BorderPane raiz = new BorderPane(separadores);
         raiz.setTop(topo);
         palco.setTitle("LP2627_E4_C3 — Cliente JavaFX");
-        palco.setScene(new Scene(raiz, 1000, 620));
+        palco.setScene(new Scene(raiz, 1100, 620));
         palco.show();
     }
 
