@@ -1,0 +1,34 @@
+package pt.upt.lp2627e4c3.api;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import java.io.IOException;
+import java.util.List;
+
+import pt.upt.lp2627e4c3.dto.EquipamentoDTO;
+
+public class EquipamentoApi {
+
+    private final ApiClient cliente;
+
+    public EquipamentoApi(ApiClient cliente) {
+        this.cliente = cliente;
+    }
+
+    // Listar equipamentos
+    public List<EquipamentoDTO> listar()
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.get("/api/equipamentos"),
+                new TypeReference<List<EquipamentoDTO>>() {});
+    }
+
+    // Consultar equipamento por ID
+    public EquipamentoDTO obter(Long id)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.get("/api/equipamentos/" + id),
+                EquipamentoDTO.class);
+    }
+}
