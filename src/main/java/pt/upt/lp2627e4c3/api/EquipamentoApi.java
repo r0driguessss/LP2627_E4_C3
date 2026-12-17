@@ -102,4 +102,15 @@ public class EquipamentoApi {
                 + reservaId + "/" + equipamentoId,
                 null);
     }
+
+    // US14 - Registar devolução
+    public void registarDevolucao(
+            Long reservaId, Long equipamentoId)
+            throws IOException, InterruptedException {
+
+        cliente.post(
+                "/api/movimentacoes/devolucao/"
+                + reservaId + "/" + equipamentoId,
+                null);
+    }
 }

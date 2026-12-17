@@ -59,6 +59,10 @@
                         text="Registar levantamento"
                         onAction="#onLevantamento"/>
 
+                <Button fx:id="botaoDevolucao"
+                        text="Registar devolução"
+                        onAction="#onDevolucao"/>
+
             </HBox>
 
         </VBox>

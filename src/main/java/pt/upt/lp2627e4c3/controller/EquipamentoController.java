@@ -46,6 +46,7 @@ public class EquipamentoController {
     @FXML private Button botaoEditar;
     @FXML private Button botaoInativar;
     @FXML private Button botaoLevantamento;
+    @FXML private Button botaoDevolucao;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -93,6 +94,11 @@ public class EquipamentoController {
                           .selectedItemProperty().isNull()));
 
         botaoLevantamento.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
+        botaoDevolucao.disableProperty().bind(
                 ocupado.or(
                     tabela.getSelectionModel()
                           .selectedItemProperty().isNull()));
@@ -303,6 +309,36 @@ public class EquipamentoController {
                                 reservaId, selecionado.id()),
 
                         "Levantamento registado com sucesso."));
+    }
+
+    // US14 - Registar devolução
+    @FXML
+    private void onDevolucao() {
+
+        EquipamentoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um equipamento.");
+            return;
+        }
+
+        // Verificar se existe um equipamento levantado
+        if (!"LEVANTADO".equals(selecionado.estado())) {
+
+            estado.setText("O equipamento não está levantado.");
+            return;
+        }
+
+        pedirIdReserva("Registar devolução", selecionado)
+                .ifPresent(reservaId ->
+
+                    executarAlteracao(
+                        () -> api.registarDevolucao(
+                                reservaId, selecionado.id()),
+
+                        "Devolução registada com sucesso."));
     }
 
     // Pedir o ID da reserva
