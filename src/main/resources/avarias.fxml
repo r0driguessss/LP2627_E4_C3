@@ -15,7 +15,7 @@
     <top>
         <VBox spacing="10" style="-fx-padding: 16;">
             <children>
-                <Label text="Gestão de Avarias (US16 / US17)"
+                <Label text="Gestão de Avarias (US16 / US17 / US18)"
                        style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
                 <HBox alignment="CENTER_LEFT" spacing="10">
                     <children>
@@ -39,6 +39,8 @@
                     <children>
                         <Button fx:id="botaoManutencao" text="Colocar em manutenção (US17)"
                                 disable="true" onAction="#onManutencao"/>
+                        <Button fx:id="botaoEncerrar" text="Encerrar avaria (US18)"
+                                disable="true" onAction="#onEncerrar"/>
                         <Button text="Atualizar" onAction="#onAtualizar"/>
                         <Label fx:id="estado" text="A preparar a lista..."/>
                     </children>

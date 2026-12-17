@@ -34,4 +34,10 @@ public class AvariaApi {
         return cliente.getJson().readValue(
                 cliente.post("/api/avarias/" + id + "/manutencao", null), ManutencaoDTO.class);
     }
+
+    // US18 - Encerrar avaria
+    public AvariaDTO encerrarAvaria(Long id) throws IOException, InterruptedException {
+        return cliente.getJson().readValue(
+                cliente.post("/api/avarias/" + id + "/encerramento", null), AvariaDTO.class);
+    }
 }
