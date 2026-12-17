@@ -20,12 +20,56 @@ import pt.upt.lp2627e4c3.api.ApiClient;
 import pt.upt.lp2627e4c3.api.ReservaApi;
 import pt.upt.lp2627e4c3.controller.ReservaController;
 
+import java.io.IOException;
+import javafx.scene.control.Alert;
+import pt.upt.lp2627e4c3.api.UtilizadorApi;
+import pt.upt.lp2627e4c3.controller.LoginController;
+import pt.upt.lp2627e4c3.dto.UtilizadorDTO;
+import pt.upt.lp2627e4c3.api.AvariaApi;
+import pt.upt.lp2627e4c3.controller.AvariaController;
+import pt.upt.lp2627e4c3.controller.UtilizadorController;
+
 public class MainApp extends Application {
 
     private final ApiClient api = new ApiClient("http://localhost:8080");
 
+    private Stage palco;
+
     @Override
     public void start(Stage palco) throws Exception {
+        this.palco = palco;
+        palco.setTitle("LP2627_E4_C3 — Cliente JavaFX");
+        mostrarLogin();
+        palco.show();
+    }
+
+    private void mostrarLogin() throws IOException {
+        FXMLLoader loader = new FXMLLoader(MainApp.class.getResource("/login.fxml"));
+        Parent vistaLogin = loader.load();
+        LoginController controlador = loader.getController();
+        controlador.configurar(new UtilizadorApi(api), this::entrar);
+        palco.setScene(new Scene(vistaLogin, 1100, 620));
+    }
+
+    private void entrar(UtilizadorDTO utilizador) {
+        Sessao.iniciar(utilizador);
+        try {
+            mostrarPrincipal();
+        } catch (IOException erro) {
+            new Alert(Alert.AlertType.ERROR, "Erro ao abrir a aplicação: " + erro.getMessage()).showAndWait();
+        }
+    }
+
+    private void sair() {
+        Sessao.terminar();
+        try {
+            mostrarLogin();
+        } catch (IOException erro) {
+            new Alert(Alert.AlertType.ERROR, "Erro ao voltar ao login: " + erro.getMessage()).showAndWait();
+        }
+    }
+
+    private void mostrarPrincipal() throws IOException {
         Label titulo = new Label("Gestão de espaços e equipamentos — Grupo 4");
         titulo.setStyle("-fx-font-size: 19px; -fx-font-weight: bold;");
 
@@ -48,7 +92,12 @@ public class MainApp extends Application {
             tarefa.start();
         });
 
-        HBox topo = new HBox(18, titulo, testarApi, estado);
+        UtilizadorDTO atual = Sessao.getUtilizador();
+        Label sessao = new Label("Sessão: " + atual.nome() + " (" + atual.tipo() + ")");
+        Button botaoSair = new Button("Sair");
+        botaoSair.setOnAction(evento -> sair());
+
+        HBox topo = new HBox(18, titulo, testarApi, estado, sessao, botaoSair);
         topo.setPadding(new Insets(14));
 
         // Carregar a interface de Reservas definida em FXML.
@@ -67,12 +116,26 @@ public class MainApp extends Application {
 
         controladorEquipamentos.definirApi(new EquipamentoApi(api));
 
+        FXMLLoader loaderUtilizadores = new FXMLLoader(MainApp.class.getResource("/utilizadores.fxml"));
+        Parent vistaUtilizadores = loaderUtilizadores.load();
+        UtilizadorController controladorUtilizadores = loaderUtilizadores.getController();
+        controladorUtilizadores.definirApi(new UtilizadorApi(api));
+
+        FXMLLoader loaderAvarias = new FXMLLoader(MainApp.class.getResource("/avarias.fxml"));
+        Parent vistaAvarias = loaderAvarias.load();
+        AvariaController controladorAvarias = loaderAvarias.getController();
+        controladorAvarias.definirApis(new AvariaApi(api), new EquipamentoApi(api));
+
         TabPane separadores = new TabPane(
                 new Tab("Reservas — João", vistaReservas),
                 new Tab("Equipamentos — Gonçalo", vistaEquipamentos),
                 separador("Espaços — Pedro", "Aqui ficarão as operações de espaços e as US11/US18."),
-                separador("Utilizadores/Avarias — Daria", "Aqui ficarão as operações de utilizadores e avarias.")
+                new Tab("Avarias — Daria", vistaAvarias)
         );
+
+        if (Sessao.isAdmin()) {
+            separadores.getTabs().add(3, new Tab("Utilizadores — Daria", vistaUtilizadores));
+        }
         separadores.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         BorderPane raiz = new BorderPane(separadores);
         raiz.setTop(topo);

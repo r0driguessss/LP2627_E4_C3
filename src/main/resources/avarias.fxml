@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="pt.upt.lp2627e4c3.controller.AvariaController">
+    <top>
+        <VBox spacing="10" style="-fx-padding: 16;">
+            <children>
+                <Label text="Gestão de Avarias (US16 / US17)"
+                       style="-fx-font-size: 17px; -fx-font-weight: bold;"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <children>
+                        <Label text="Recurso:"/>
+                        <RadioButton fx:id="opcaoEquipamento" text="Equipamento" selected="true"/>
+                        <RadioButton fx:id="opcaoEspaco" text="Espaço"/>
+                        <ComboBox fx:id="campoEquipamento" prefWidth="260"
+                                  promptText="Escolha o equipamento"/>
+                        <TextField fx:id="campoEspaco" promptText="ID do espaço" prefWidth="110"/>
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <children>
+                        <TextField fx:id="campoDescricao" promptText="Descrição da avaria"
+                                   HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="botaoRegistar" text="Registar avaria (US16)"
+                                onAction="#onRegistar"/>
+                    </children>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <children>
+                        <Button fx:id="botaoManutencao" text="Colocar em manutenção (US17)"
+                                disable="true" onAction="#onManutencao"/>
+                        <Button text="Atualizar" onAction="#onAtualizar"/>
+                        <Label fx:id="estado" text="A preparar a lista..."/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </top>
+    <center>
+        <TableView fx:id="tabela" style="-fx-padding: 0 16 16 16;">
+            <columns>
+                <TableColumn fx:id="colunaId" text="ID" prefWidth="60"/>
+                <TableColumn fx:id="colunaRecurso" text="Recurso" prefWidth="150"/>
+                <TableColumn fx:id="colunaDescricao" text="Descrição" prefWidth="300"/>
+                <TableColumn fx:id="colunaEstado" text="Estado" prefWidth="100"/>
+                <TableColumn fx:id="colunaUtilizador" text="Utilizador" prefWidth="90"/>
+                <TableColumn fx:id="colunaData" text="Data de registo" prefWidth="160"/>
+            </columns>
+        </TableView>
+    </center>
+</BorderPane>
