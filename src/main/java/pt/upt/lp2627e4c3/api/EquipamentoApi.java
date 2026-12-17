@@ -41,4 +41,14 @@ public class EquipamentoApi {
                 cliente.post("/api/equipamentos", pedido),
                 EquipamentoDTO.class);
     }
+
+    // Atualizar equipamento
+    public EquipamentoDTO atualizar(
+            Long id, EquipamentoPedidoDTO pedido)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.put("/api/equipamentos/" + id, pedido),
+                EquipamentoDTO.class);
+    }
 }

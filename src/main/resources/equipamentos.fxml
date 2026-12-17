@@ -43,6 +43,10 @@
                         text="Criar equipamento"
                         onAction="#onCriar"/>
 
+                <Button fx:id="botaoEditar"
+                        text="Editar equipamento"
+                        onAction="#onEditar"/>
+
             </HBox>
 
         </VBox>

@@ -41,6 +41,7 @@ public class EquipamentoController {
     @FXML private Button botaoAtualizar;
     @FXML private Button botaoPesquisar;
     @FXML private Button botaoCriar;
+    @FXML private Button botaoEditar;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -52,23 +53,36 @@ public class EquipamentoController {
     @FXML
     private void initialize() {
 
-        colunaId.setCellValueFactory(dados ->new ReadOnlyObjectWrapper<>(dados.getValue().id()));
+        colunaId.setCellValueFactory(dados ->
+            new ReadOnlyObjectWrapper<>(dados.getValue().id()));
 
-        colunaCodigo.setCellValueFactory(dados ->new ReadOnlyStringWrapper(dados.getValue().codigoInventario()));
+        colunaCodigo.setCellValueFactory(dados ->
+            new ReadOnlyStringWrapper(dados.getValue().codigoInventario()));
 
-        colunaNome.setCellValueFactory(dados ->new ReadOnlyStringWrapper(dados.getValue().nome()));
+        colunaNome.setCellValueFactory(dados ->
+            new ReadOnlyStringWrapper(dados.getValue().nome()));
 
-        colunaCategoria.setCellValueFactory(dados ->new ReadOnlyStringWrapper(dados.getValue().categoria()));
+        colunaCategoria.setCellValueFactory(dados ->
+            new ReadOnlyStringWrapper(dados.getValue().categoria()));
 
-        colunaDescricao.setCellValueFactory(dados ->new ReadOnlyStringWrapper(dados.getValue().descricao()));
+        colunaDescricao.setCellValueFactory(dados ->
+            new ReadOnlyStringWrapper(dados.getValue().descricao()));
 
-        colunaEstado.setCellValueFactory(dados ->new ReadOnlyStringWrapper(dados.getValue().estado()));
+        colunaEstado.setCellValueFactory(dados ->
+            new ReadOnlyStringWrapper(dados.getValue().estado()));
 
-        tabela.setPlaceholder(new Label("Não existem equipamentos para apresentar."));
+        tabela.setPlaceholder(
+            new Label("Não existem equipamentos para apresentar."));
 
         botaoAtualizar.disableProperty().bind(ocupado);
         botaoPesquisar.disableProperty().bind(ocupado);
         botaoCriar.disableProperty().bind(ocupado);
+
+        botaoEditar.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
         tabela.disableProperty().bind(ocupado);
     }
 
@@ -89,6 +103,7 @@ public class EquipamentoController {
     private void onPesquisar() {
 
         try {
+
             long id = Long.parseLong(campoId.getText().trim());
 
             if (id <= 0) {
@@ -165,14 +180,34 @@ public class EquipamentoController {
     @FXML
     private void onCriar() {
 
-        abrirFormulario().ifPresent(pedido ->
+        abrirFormulario(null).ifPresent(pedido ->
                 executarAlteracao(
                     () -> api.criar(pedido),
                     "Equipamento criado com sucesso."));
     }
 
-    // Abrir o formulário de criação
-    private Optional<EquipamentoPedidoDTO> abrirFormulario() {
+    // Editar equipamento selecionado
+    @FXML
+    private void onEditar() {
+
+        EquipamentoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um equipamento na tabela.");
+            return;
+        }
+
+        abrirFormulario(selecionado).ifPresent(pedido ->
+                executarAlteracao(
+                    () -> api.atualizar(selecionado.id(), pedido),
+                    "Equipamento atualizado com sucesso."));
+    }
+
+    // Abrir formulário de criação ou edição
+    private Optional<EquipamentoPedidoDTO> abrirFormulario(
+            EquipamentoDTO selecionado) {
 
         try {
 
@@ -184,10 +219,19 @@ public class EquipamentoController {
             EquipamentoFormController controlador =
                     loader.getController();
 
+            if (selecionado != null) {
+                controlador.preencher(selecionado);
+            }
+
             Dialog<EquipamentoPedidoDTO> dialogo = new Dialog<>();
 
             dialogo.initOwner(tabela.getScene().getWindow());
-            dialogo.setTitle("Criar equipamento");
+
+            dialogo.setTitle(
+                selecionado == null
+                ? "Criar equipamento"
+                : "Editar equipamento");
+
             dialogo.getDialogPane().setContent(vista);
 
             ButtonType guardar = new ButtonType(
