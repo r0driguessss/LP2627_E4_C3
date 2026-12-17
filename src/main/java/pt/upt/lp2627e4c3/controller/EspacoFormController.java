@@ -7,6 +7,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
+import pt.upt.lp2627e4c3.dto.EspacoDTO;
 import pt.upt.lp2627e4c3.dto.EspacoPedidoDTO;
 
 public class EspacoFormController {
@@ -18,6 +19,24 @@ public class EspacoFormController {
     @FXML private TextField campoAbertura;
     @FXML private TextField campoFecho;
     @FXML private Label erro;
+
+    // Preencher o formulário com os dados do espaço
+    public void preencher(EspacoDTO espaco) {
+
+        campoNome.setText(espaco.nome());
+        campoTipo.setText(espaco.tipo());
+
+        campoDescricao.setText(
+                espaco.descricao() == null
+                ? ""
+                : espaco.descricao());
+
+        campoLotacao.setText(
+                String.valueOf(espaco.lotacaoMaxima()));
+
+        campoAbertura.setText(espaco.horaAbertura());
+        campoFecho.setText(espaco.horaFecho());
+    }
 
     // Validar os dados introduzidos
     public boolean validar() {

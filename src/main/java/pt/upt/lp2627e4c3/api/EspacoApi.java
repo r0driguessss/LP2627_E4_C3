@@ -41,4 +41,14 @@ public class EspacoApi {
                 cliente.post("/api/espacos", pedido),
                 EspacoDTO.class);
     }
+
+    // Atualizar espaço
+    public EspacoDTO atualizar(
+            Long id, EspacoPedidoDTO pedido)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.put("/api/espacos/" + id, pedido),
+                EspacoDTO.class);
+    }
 }

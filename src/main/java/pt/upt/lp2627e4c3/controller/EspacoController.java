@@ -43,6 +43,7 @@ public class EspacoController {
     @FXML private Button botaoAtualizar;
     @FXML private Button botaoPesquisar;
     @FXML private Button botaoCriar;
+    @FXML private Button botaoEditar;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -84,6 +85,12 @@ public class EspacoController {
         botaoAtualizar.disableProperty().bind(ocupado);
         botaoPesquisar.disableProperty().bind(ocupado);
         botaoCriar.disableProperty().bind(ocupado);
+
+        botaoEditar.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
         tabela.disableProperty().bind(ocupado);
     }
 
@@ -184,18 +191,44 @@ public class EspacoController {
         thread.start();
     }
 
-    // Criar um novo espaço
+    // Criar espaço
     @FXML
     private void onCriar() {
 
-        abrirFormulario().ifPresent(pedido ->
+        abrirFormulario(null).ifPresent(pedido ->
                 executarAlteracao(
                     () -> api.criar(pedido),
                     "Espaço criado com sucesso."));
     }
 
-    // Abrir o formulário de criação
-    private Optional<EspacoPedidoDTO> abrirFormulario() {
+    // Editar espaço selecionado
+    @FXML
+    private void onEditar() {
+
+        EspacoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um espaço na tabela.");
+            return;
+        }
+
+        if ("INATIVO".equals(selecionado.estado())) {
+
+            estado.setText("Não é possível editar um espaço inativo.");
+            return;
+        }
+
+        abrirFormulario(selecionado).ifPresent(pedido ->
+                executarAlteracao(
+                    () -> api.atualizar(selecionado.id(), pedido),
+                    "Espaço atualizado com sucesso."));
+    }
+
+    // Abrir formulário de criação ou edição
+    private Optional<EspacoPedidoDTO> abrirFormulario(
+            EspacoDTO selecionado) {
 
         try {
 
@@ -207,10 +240,18 @@ public class EspacoController {
             EspacoFormController controlador =
                     loader.getController();
 
+            if (selecionado != null) {
+                controlador.preencher(selecionado);
+            }
+
             Dialog<EspacoPedidoDTO> dialogo = new Dialog<>();
 
             dialogo.initOwner(tabela.getScene().getWindow());
-            dialogo.setTitle("Criar espaço");
+
+            dialogo.setTitle(
+                    selecionado == null
+                    ? "Criar espaço"
+                    : "Editar espaço");
 
             dialogo.getDialogPane().setContent(vista);
 
