@@ -53,6 +53,14 @@
 
             </HBox>
 
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Button fx:id="botaoLevantamento"
+                        text="Registar levantamento"
+                        onAction="#onLevantamento"/>
+
+            </HBox>
+
         </VBox>
     </top>
 

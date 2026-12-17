@@ -2,10 +2,12 @@ package pt.upt.lp2627e4c3.api;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import pt.upt.lp2627e4c3.dto.EquipamentoDTO;
 import pt.upt.lp2627e4c3.dto.EquipamentoPedidoDTO;
+import pt.upt.lp2627e4c3.dto.ReservaDTO;
 
 public class EquipamentoApi {
 
@@ -57,5 +59,47 @@ public class EquipamentoApi {
             throws IOException, InterruptedException {
 
         cliente.delete("/api/equipamentos/" + id);
+    }
+
+    // US12 - Registar levantamento
+    public void registarLevantamento(
+            Long reservaId, Long equipamentoId)
+            throws IOException, InterruptedException {
+
+        ReservaDTO reserva =
+                new ReservaApi(cliente).obter(reservaId);
+
+        if (!"ATIVA".equals(reserva.estado())) {
+
+            throw new IllegalStateException(
+                    "A reserva não está ativa.");
+        }
+
+        if (reserva.idsEquipamentos() == null
+                || !reserva.idsEquipamentos()
+                           .contains(equipamentoId)) {
+
+            throw new IllegalStateException(
+                    "O equipamento não pertence à reserva.");
+        }
+
+        LocalDateTime agora = LocalDateTime.now();
+
+        LocalDateTime inicio =
+                LocalDateTime.parse(reserva.dataInicio());
+
+        LocalDateTime fim =
+                LocalDateTime.parse(reserva.dataFim());
+
+        if (agora.isBefore(inicio) || !agora.isBefore(fim)) {
+
+            throw new IllegalStateException(
+                    "O levantamento está fora do horário da reserva.");
+        }
+
+        cliente.post(
+                "/api/movimentacoes/levantamento/"
+                + reservaId + "/" + equipamentoId,
+                null);
     }
 }

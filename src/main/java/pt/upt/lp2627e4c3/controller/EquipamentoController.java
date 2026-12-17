@@ -23,6 +23,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
 
 import pt.upt.lp2627e4c3.api.EquipamentoApi;
 import pt.upt.lp2627e4c3.dto.EquipamentoDTO;
@@ -44,6 +45,7 @@ public class EquipamentoController {
     @FXML private Button botaoCriar;
     @FXML private Button botaoEditar;
     @FXML private Button botaoInativar;
+    @FXML private Button botaoLevantamento;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -86,6 +88,11 @@ public class EquipamentoController {
                           .selectedItemProperty().isNull()));
 
         botaoInativar.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
+        botaoLevantamento.disableProperty().bind(
                 ocupado.or(
                     tabela.getSelectionModel()
                           .selectedItemProperty().isNull()));
@@ -183,7 +190,7 @@ public class EquipamentoController {
         thread.start();
     }
 
-    // Criar um novo equipamento
+    // Criar equipamento
     @FXML
     private void onCriar() {
 
@@ -193,7 +200,7 @@ public class EquipamentoController {
                     "Equipamento criado com sucesso."));
     }
 
-    // Editar equipamento selecionado
+    // Editar equipamento
     @FXML
     private void onEditar() {
 
@@ -212,7 +219,7 @@ public class EquipamentoController {
                     "Equipamento atualizado com sucesso."));
     }
 
-    // Inativar equipamento selecionado
+    // Inativar equipamento
     @FXML
     private void onInativar() {
 
@@ -225,29 +232,23 @@ public class EquipamentoController {
             return;
         }
 
-        // Verificar se o equipamento já está inativo
         if ("INATIVO".equals(selecionado.estado())) {
 
             estado.setText("O equipamento já está inativo.");
             return;
         }
 
-        // Impedir a inativação de equipamentos em utilização
         if ("EM_USO".equals(selecionado.estado())
                 || "LEVANTADO".equals(selecionado.estado())) {
 
-            estado.setText(
-                "O equipamento está em utilização.");
-
+            estado.setText("O equipamento está em utilização.");
             return;
         }
 
-        // Caixa de confirmação
         Alert confirmacao = new Alert(
                 Alert.AlertType.CONFIRMATION);
 
         confirmacao.initOwner(tabela.getScene().getWindow());
-
         confirmacao.setTitle("Inativar equipamento");
 
         confirmacao.setHeaderText(
@@ -266,13 +267,81 @@ public class EquipamentoController {
         Optional<ButtonType> resposta =
                 confirmacao.showAndWait();
 
-        // Enviar o DELETE apenas após confirmação
         if (resposta.isPresent()
                 && resposta.get() == inativar) {
 
             executarAlteracao(
                 () -> api.inativar(selecionado.id()),
                 "Equipamento inativado com sucesso.");
+        }
+    }
+
+    // US12 - Registar levantamento
+    @FXML
+    private void onLevantamento() {
+
+        EquipamentoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um equipamento.");
+            return;
+        }
+
+        if (!"DISPONIVEL".equals(selecionado.estado())) {
+
+            estado.setText("O equipamento não está disponível.");
+            return;
+        }
+
+        pedirIdReserva("Registar levantamento", selecionado)
+                .ifPresent(reservaId ->
+
+                    executarAlteracao(
+                        () -> api.registarLevantamento(
+                                reservaId, selecionado.id()),
+
+                        "Levantamento registado com sucesso."));
+    }
+
+    // Pedir o ID da reserva
+    private Optional<Long> pedirIdReserva(
+            String titulo, EquipamentoDTO equipamento) {
+
+        TextInputDialog dialogo = new TextInputDialog();
+
+        dialogo.initOwner(tabela.getScene().getWindow());
+        dialogo.setTitle(titulo);
+
+        dialogo.setHeaderText(
+                "Equipamento: " + equipamento.nome());
+
+        dialogo.setContentText("ID da reserva:");
+
+        Optional<String> resposta = dialogo.showAndWait();
+
+        if (resposta.isEmpty()) {
+            return Optional.empty();
+        }
+
+        try {
+
+            long idReserva =
+                    Long.parseLong(resposta.get().trim());
+
+            if (idReserva <= 0) {
+
+                estado.setText("Introduza um ID de reserva positivo.");
+                return Optional.empty();
+            }
+
+            return Optional.of(idReserva);
+
+        } catch (NumberFormatException e) {
+
+            estado.setText("Introduza um ID de reserva válido.");
+            return Optional.empty();
         }
     }
 
