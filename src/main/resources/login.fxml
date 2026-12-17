@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.upt.lp2627e4c3.controller.LoginController"
+      alignment="CENTER" spacing="10" maxWidth="360">
+    <padding><Insets top="40" right="40" bottom="40" left="40"/></padding>
+    <children>
+        <Label text="Gestão de espaços e equipamentos"
+               style="-fx-font-size: 19px; -fx-font-weight: bold;"/>
+
+        <Label text="Entrar" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <TextField fx:id="campoEmailEntrar" promptText="Email" onAction="#onEntrar"/>
+        <Button fx:id="botaoEntrar" text="Entrar" maxWidth="Infinity" onAction="#onEntrar"/>
+
+        <Separator/>
+
+        <Label text="Novo utilizador" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <TextField fx:id="campoNome" promptText="Nome"/>
+        <TextField fx:id="campoEmailRegisto" promptText="Email"/>
+        <ComboBox fx:id="campoTipo" maxWidth="Infinity"/>
+        <Button fx:id="botaoRegistar" text="Registar" maxWidth="Infinity" onAction="#onRegistar"/>
+
+        <Label fx:id="mensagem" wrapText="true" style="-fx-text-fill: #b00020;"/>
+    </children>
+</VBox>
