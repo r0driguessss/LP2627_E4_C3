@@ -14,6 +14,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.event.ActionEvent;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -44,6 +45,7 @@ public class EspacoController {
     @FXML private Button botaoPesquisar;
     @FXML private Button botaoCriar;
     @FXML private Button botaoEditar;
+    @FXML private Button botaoInativar;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -87,6 +89,11 @@ public class EspacoController {
         botaoCriar.disableProperty().bind(ocupado);
 
         botaoEditar.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
+        botaoInativar.disableProperty().bind(
                 ocupado.or(
                     tabela.getSelectionModel()
                           .selectedItemProperty().isNull()));
@@ -224,6 +231,59 @@ public class EspacoController {
                 executarAlteracao(
                     () -> api.atualizar(selecionado.id(), pedido),
                     "Espaço atualizado com sucesso."));
+    }
+
+    // Inativar espaço selecionado
+    @FXML
+    private void onInativar() {
+
+        EspacoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um espaço na tabela.");
+            return;
+        }
+
+        if ("INATIVO".equals(selecionado.estado())) {
+
+            estado.setText("O espaço já está inativo.");
+            return;
+        }
+
+        // Pedir confirmação ao utilizador
+        Alert confirmacao = new Alert(
+                Alert.AlertType.CONFIRMATION);
+
+        confirmacao.initOwner(tabela.getScene().getWindow());
+
+        confirmacao.setTitle("Inativar espaço");
+
+        confirmacao.setHeaderText(
+                "Inativar " + selecionado.nome() + "?");
+
+        confirmacao.setContentText(
+                "O espaço deixará de estar disponível para reservas.");
+
+        ButtonType inativar = new ButtonType(
+                "Inativar",
+                ButtonBar.ButtonData.OK_DONE);
+
+        confirmacao.getButtonTypes().setAll(
+                inativar, ButtonType.CANCEL);
+
+        Optional<ButtonType> resposta =
+                confirmacao.showAndWait();
+
+        // Enviar o DELETE apenas após confirmação
+        if (resposta.isPresent()
+                && resposta.get() == inativar) {
+
+            executarAlteracao(
+                () -> api.inativar(selecionado.id()),
+                "Espaço inativado com sucesso.");
+        }
     }
 
     // Abrir formulário de criação ou edição

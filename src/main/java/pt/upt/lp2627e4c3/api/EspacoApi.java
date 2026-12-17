@@ -51,4 +51,11 @@ public class EspacoApi {
                 cliente.put("/api/espacos/" + id, pedido),
                 EspacoDTO.class);
     }
+
+    // Inativar espaço
+    public void inativar(Long id)
+            throws IOException, InterruptedException {
+
+        cliente.delete("/api/espacos/" + id);
+    }
 }

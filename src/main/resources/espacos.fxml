@@ -47,6 +47,10 @@
                         text="Editar espaço"
                         onAction="#onEditar"/>
 
+                <Button fx:id="botaoInativar"
+                        text="Inativar espaço"
+                        onAction="#onInativar"/>
+
             </HBox>
 
         </VBox>
