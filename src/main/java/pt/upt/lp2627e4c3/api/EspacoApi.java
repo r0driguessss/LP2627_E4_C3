@@ -1,0 +1,34 @@
+package pt.upt.lp2627e4c3.api;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import java.io.IOException;
+import java.util.List;
+
+import pt.upt.lp2627e4c3.dto.EspacoDTO;
+
+public class EspacoApi {
+
+    private final ApiClient cliente;
+
+    public EspacoApi(ApiClient cliente) {
+        this.cliente = cliente;
+    }
+
+    // Listar todos os espaços
+    public List<EspacoDTO> listar()
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.get("/api/espacos"),
+                new TypeReference<List<EspacoDTO>>() {});
+    }
+
+    // Consultar espaço por ID
+    public EspacoDTO obter(Long id)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.get("/api/espacos/" + id),
+                EspacoDTO.class);
+    }
+}
