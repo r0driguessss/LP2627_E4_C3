@@ -51,4 +51,11 @@ public class EquipamentoApi {
                 cliente.put("/api/equipamentos/" + id, pedido),
                 EquipamentoDTO.class);
     }
+
+    // Inativar equipamento
+    public void inativar(Long id)
+            throws IOException, InterruptedException {
+
+        cliente.delete("/api/equipamentos/" + id);
+    }
 }

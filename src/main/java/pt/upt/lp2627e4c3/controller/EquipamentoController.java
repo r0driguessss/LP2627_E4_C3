@@ -14,6 +14,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.event.ActionEvent;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -42,6 +43,7 @@ public class EquipamentoController {
     @FXML private Button botaoPesquisar;
     @FXML private Button botaoCriar;
     @FXML private Button botaoEditar;
+    @FXML private Button botaoInativar;
     @FXML private TextField campoId;
     @FXML private Label estado;
 
@@ -79,6 +81,11 @@ public class EquipamentoController {
         botaoCriar.disableProperty().bind(ocupado);
 
         botaoEditar.disableProperty().bind(
+                ocupado.or(
+                    tabela.getSelectionModel()
+                          .selectedItemProperty().isNull()));
+
+        botaoInativar.disableProperty().bind(
                 ocupado.or(
                     tabela.getSelectionModel()
                           .selectedItemProperty().isNull()));
@@ -203,6 +210,70 @@ public class EquipamentoController {
                 executarAlteracao(
                     () -> api.atualizar(selecionado.id(), pedido),
                     "Equipamento atualizado com sucesso."));
+    }
+
+    // Inativar equipamento selecionado
+    @FXML
+    private void onInativar() {
+
+        EquipamentoDTO selecionado =
+                tabela.getSelectionModel().getSelectedItem();
+
+        if (selecionado == null) {
+
+            estado.setText("Selecione um equipamento na tabela.");
+            return;
+        }
+
+        // Verificar se o equipamento já está inativo
+        if ("INATIVO".equals(selecionado.estado())) {
+
+            estado.setText("O equipamento já está inativo.");
+            return;
+        }
+
+        // Impedir a inativação de equipamentos em utilização
+        if ("EM_USO".equals(selecionado.estado())
+                || "LEVANTADO".equals(selecionado.estado())) {
+
+            estado.setText(
+                "O equipamento está em utilização.");
+
+            return;
+        }
+
+        // Caixa de confirmação
+        Alert confirmacao = new Alert(
+                Alert.AlertType.CONFIRMATION);
+
+        confirmacao.initOwner(tabela.getScene().getWindow());
+
+        confirmacao.setTitle("Inativar equipamento");
+
+        confirmacao.setHeaderText(
+                "Inativar " + selecionado.nome() + "?");
+
+        confirmacao.setContentText(
+                "O equipamento deixará de aparecer na listagem ativa.");
+
+        ButtonType inativar = new ButtonType(
+                "Inativar",
+                ButtonBar.ButtonData.OK_DONE);
+
+        confirmacao.getButtonTypes().setAll(
+                inativar, ButtonType.CANCEL);
+
+        Optional<ButtonType> resposta =
+                confirmacao.showAndWait();
+
+        // Enviar o DELETE apenas após confirmação
+        if (resposta.isPresent()
+                && resposta.get() == inativar) {
+
+            executarAlteracao(
+                () -> api.inativar(selecionado.id()),
+                "Equipamento inativado com sucesso.");
+        }
     }
 
     // Abrir formulário de criação ou edição
