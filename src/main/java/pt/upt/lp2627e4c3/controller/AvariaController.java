@@ -48,10 +48,12 @@ public class AvariaController {
     @FXML private TextField campoDescricao;
     @FXML private Button botaoRegistar;
     @FXML private Button botaoManutencao;
+    @FXML private Button botaoEncerrar;
     @FXML private Label estado;
 
     private AvariaApi api;
     private EquipamentoApi equipamentoApi;
+    private boolean operacaoEmCurso;
 
     @FXML
     private void initialize() {
@@ -110,8 +112,11 @@ public class AvariaController {
         AvariaDTO selecionada = tabela.getSelectionModel().getSelectedItem();
         boolean podeBloquear = selecionada != null
                 && "ABERTA".equals(selecionada.estado())
-                && Sessao.isAdmin();
+                && Sessao.isAdmin()
+                && !operacaoEmCurso;
+
         botaoManutencao.setDisable(!podeBloquear);
+        botaoEncerrar.setDisable(!podeBloquear);
     }
 
 
@@ -229,7 +234,8 @@ public class AvariaController {
         }
 
         Long id = selecionada.id();
-        botaoManutencao.setDisable(true);
+        operacaoEmCurso = true;
+        atualizarBotaoManutencao();
         estado.setText("A colocar o recurso em manutenção...");
 
         Task<ManutencaoDTO> tarefa = new Task<>() {
@@ -247,15 +253,88 @@ public class AvariaController {
                     ? "Nenhuma reserva futura foi afetada."
                     : "Reservas sinalizadas EM_CONFLITO: " + conflitos);
             sucesso.showAndWait();
+            operacaoEmCurso = false;
+            atualizarBotaoManutencao();
             carregar();
             carregarEquipamentos();
         });
         tarefa.setOnFailed(e -> {
+            operacaoEmCurso = false;
             atualizarBotaoManutencao();
             estado.setText("Não foi possível colocar em manutenção.");
             mostrarErro(mensagemErro(tarefa.getException()));
         });
         iniciar(tarefa, "manutencao");
+    }
+
+    // US18 - Encerrar avaria e reposição ao serviço
+    @FXML
+    private void onEncerrar() {
+        AvariaDTO selecionada = tabela.getSelectionModel().getSelectedItem();
+
+        if (!Sessao.isAdmin()) {
+            mostrarErro("Apenas administradores podem encerrar avarias.");
+            return;
+        }
+
+        if (selecionada == null || !"ABERTA".equals(selecionada.estado())) {
+            mostrarErro("Selecione uma avaria ABERTA.");
+            return;
+        }
+
+        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacao.setTitle("Encerrar avaria");
+        confirmacao.setHeaderText("Encerrar a avaria #" + selecionada.id() + "?");
+        confirmacao.setContentText(
+                "O recurso poderá ser reposto ao serviço caso reúna as condições necessárias.");
+        confirmacao.initOwner(tabela.getScene().getWindow());
+
+        if (confirmacao.showAndWait().filter(b -> b == ButtonType.OK).isEmpty()) {
+            return;
+        }
+
+        Long id = selecionada.id();
+        operacaoEmCurso = true;
+        atualizarBotaoManutencao();
+        estado.setText("A encerrar avaria...");
+
+        Task<AvariaDTO> tarefa = new Task<>() {
+            @Override
+            protected AvariaDTO call() throws Exception {
+                return api.encerrarAvaria(id);
+            }
+        };
+
+        tarefa.setOnSucceeded(e -> {
+            AvariaDTO encerrada = tarefa.getValue();
+
+            for (int i = 0; i < tabela.getItems().size(); i++) {
+                if (id.equals(tabela.getItems().get(i).id())) {
+                    tabela.getItems().set(i, encerrada);
+                    break;
+                }
+            }
+
+            Alert sucesso = new Alert(Alert.AlertType.INFORMATION);
+            sucesso.setHeaderText("Avaria encerrada com sucesso");
+            sucesso.setContentText("Avaria #" + encerrada.id()
+                    + " com o estado " + encerrada.estado() + ".");
+            sucesso.showAndWait();
+
+            operacaoEmCurso = false;
+            atualizarBotaoManutencao();
+            carregar();
+            carregarEquipamentos();
+        });
+
+        tarefa.setOnFailed(e -> {
+            operacaoEmCurso = false;
+            atualizarBotaoManutencao();
+            estado.setText("Não foi possível encerrar a avaria.");
+            mostrarErro(mensagemErro(tarefa.getException()));
+        });
+
+        iniciar(tarefa, "encerrar-avaria");
     }
 
     private String descreverRecurso(AvariaDTO a) {
