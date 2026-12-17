@@ -95,7 +95,11 @@ public class ReservaFormController {
 
             // Em edição, a API utiliza 0 para remover um espaço anteriormente associado.
             // Na criação, ausência de espaço é representada por null.
-            Long espacoPedido = idReservaEdicao != null && espaco == null ? 0L : espaco;
+            Long espacoPedido = espaco;
+
+            if (idReservaEdicao != null && espaco == null) {
+                espacoPedido = 0L;
+            }
             pedido = new ReservaPedidoDTO(
                     utilizador, espacoPedido, equipamentos, inicio.toString(), fim.toString());
         } catch (IllegalArgumentException erro) {

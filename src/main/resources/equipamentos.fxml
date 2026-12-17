@@ -37,6 +37,34 @@
 
             </HBox>
 
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Button fx:id="botaoCriar"
+                        text="Criar equipamento"
+                        onAction="#onCriar"/>
+
+                <Button fx:id="botaoEditar"
+                        text="Editar equipamento"
+                        onAction="#onEditar"/>
+
+                <Button fx:id="botaoInativar"
+                        text="Inativar equipamento"
+                        onAction="#onInativar"/>
+
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Button fx:id="botaoLevantamento"
+                        text="Registar levantamento"
+                        onAction="#onLevantamento"/>
+
+                <Button fx:id="botaoDevolucao"
+                        text="Registar devolução"
+                        onAction="#onDevolucao"/>
+
+            </HBox>
+
         </VBox>
     </top>
 
@@ -45,6 +73,7 @@
         <TableView fx:id="tabela">
 
             <columns>
+
                 <TableColumn fx:id="colunaId"
                              text="ID" prefWidth="60"/>
 
@@ -62,6 +91,7 @@
 
                 <TableColumn fx:id="colunaEstado"
                              text="Estado" prefWidth="150"/>
+
             </columns>
 
         </TableView>
