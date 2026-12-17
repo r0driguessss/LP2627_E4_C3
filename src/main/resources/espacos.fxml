@@ -37,6 +37,14 @@
 
             </HBox>
 
+            <HBox alignment="CENTER_LEFT" spacing="12">
+
+                <Button fx:id="botaoCriar"
+                        text="Criar espaço"
+                        onAction="#onCriar"/>
+
+            </HBox>
+
         </VBox>
     </top>
 

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="pt.upt.lp2627e4c3.controller.EspacoFormController"
+      spacing="8"
+      prefWidth="390"
+      style="-fx-padding: 16;">
+
+    <Label text="Nome *"/>
+
+    <TextField fx:id="campoNome"
+               promptText="Nome do espaço"/>
+
+    <Label text="Tipo *"/>
+
+    <TextField fx:id="campoTipo"
+               promptText="Ex.: Auditório"/>
+
+    <Label text="Descrição"/>
+
+    <TextField fx:id="campoDescricao"
+               promptText="Descrição do espaço"/>
+
+    <Label text="Lotação máxima *"/>
+
+    <TextField fx:id="campoLotacao"
+               promptText="Ex.: 50"/>
+
+    <Label text="Horário de abertura *"/>
+
+    <TextField fx:id="campoAbertura"
+               promptText="Ex.: 09:00"/>
+
+    <Label text="Horário de fecho *"/>
+
+    <TextField fx:id="campoFecho"
+               promptText="Ex.: 18:00"/>
+
+    <Label fx:id="erro"
+           wrapText="true"
+           style="-fx-text-fill: red;"/>
+
+</VBox>

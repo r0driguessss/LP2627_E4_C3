@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 
 import pt.upt.lp2627e4c3.dto.EspacoDTO;
+import pt.upt.lp2627e4c3.dto.EspacoPedidoDTO;
 
 public class EspacoApi {
 
@@ -29,6 +30,15 @@ public class EspacoApi {
 
         return cliente.getJson().readValue(
                 cliente.get("/api/espacos/" + id),
+                EspacoDTO.class);
+    }
+
+    // Criar espaço
+    public EspacoDTO criar(EspacoPedidoDTO pedido)
+            throws IOException, InterruptedException {
+
+        return cliente.getJson().readValue(
+                cliente.post("/api/espacos", pedido),
                 EspacoDTO.class);
     }
 }
